@@ -86,6 +86,8 @@ class DeviceStateManager(private val context: Context) {
             editor.putInt(KEY_STEREO, repository.getStereoWideningAmount(profile))
         }
 
+        editor.putInt(KEY_BALANCE, repository.getChannelBalance(profile))
+
         val gains = repository.getEqualizerGains(profile, BandMode.TWENTY_BAND)
         editor.putInt(KEY_EQ_BAND_COUNT, gains.size)
         editor.putString(KEY_EQ_GAINS, gains.joinToString(",") { it.gain.toString() })
@@ -142,6 +144,8 @@ class DeviceStateManager(private val context: Context) {
             if (repository.stereoWideningSupported) {
                 repository.setStereoWideningAmount(profile, prefs.getInt(KEY_STEREO, 32))
             }
+
+            repository.setChannelBalance(profile, prefs.getInt(KEY_BALANCE, 0))
 
             val storedBandCount = prefs.getInt(KEY_EQ_BAND_COUNT, -1)
             val gainsStr = prefs.getString(KEY_EQ_GAINS, null)
@@ -218,6 +222,7 @@ class DeviceStateManager(private val context: Context) {
         private const val KEY_MID_LEVEL = "mid_level"
         private const val KEY_VOLUME = "volume"
         private const val KEY_STEREO = "stereo"
+        private const val KEY_BALANCE = "channel_balance"
         private const val KEY_EQ_BAND_COUNT = "eq_band_count"
         private const val KEY_EQ_GAINS = "eq_gains"
     }

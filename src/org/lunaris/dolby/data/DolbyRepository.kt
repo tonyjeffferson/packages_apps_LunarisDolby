@@ -13,6 +13,7 @@ import android.media.AudioManager
 import org.lunaris.dolby.DolbyConstants
 import org.lunaris.dolby.DolbyConstants.DsParam
 import org.lunaris.dolby.R
+import org.lunaris.dolby.audio.ChannelBalanceEffect
 import org.lunaris.dolby.audio.DolbyAudioEffect
 import org.lunaris.dolby.domain.models.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,6 +24,7 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
 
     private val audioManager = context.getSystemService(AudioManager::class.java)
     private var dolbyEffect = createDolbyEffect()
+    private val channelBalanceEffect = ChannelBalanceEffect()
     
     private val defaultPrefs = context.getSharedPreferences("dolby_prefs", Context.MODE_PRIVATE)
     private val presetsPrefs = context.getSharedPreferences(DolbyConstants.PREF_FILE_PRESETS, Context.MODE_PRIVATE)
@@ -53,6 +55,25 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
             throw e
         }
     }
+
+    /** -100 = full left, 0 = center, +100 = full right, stored per Dolby profile. */
+    fun getChannelBalance(profile: Int): Int =
+        getProfilePrefs(profile).getInt(DolbyConstants.PREF_CHANNEL_BALANCE, 0)
+
+    fun setChannelBalance(profile: Int, balance: Int) {
+        val clamped = balance.coerceIn(-100, 100)
+        getProfilePrefs(profile).edit()
+            .putInt(DolbyConstants.PREF_CHANNEL_BALANCE, clamped).apply()
+        if (_currentProfile.value == profile) {
+            applyChannelBalance(profile)
+        }
+    }
+
+    private fun applyChannelBalance(profile: Int) {
+        if (isReleased) return
+        channelBalanceEffect.setBalance(getChannelBalance(profile))
+    }
+
 
     private fun checkEffect() {
         if (isReleased) {
@@ -108,6 +129,8 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
             if (volumeLevelerSupported) {
                 applySavedBoolean(prefs, DolbyConstants.PREF_VOLUME, DsParam.VOLUME_LEVELER_ENABLE, profile)
             }
+
+            applyChannelBalance(profile)
             
             DolbyConstants.dlog(TAG, "Successfully restored all settings for profile $profile")
         } catch (e: Exception) {
@@ -134,6 +157,7 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
         if (enabled) {
             restoreSavedProfileIfNeeded()
         }
+        applyChannelBalance(getCurrentProfile())
     }
 
     private fun checkIsOnSpeaker(): Boolean {
@@ -196,6 +220,7 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
             }
             restoreProfilePreset(profile)
             _currentProfile.value = profile
+            applyChannelBalance(profile)
             DolbyConstants.dlog(TAG, "Profile set to: $profile")
         } catch (e: Exception) {
             DolbyConstants.dlog(TAG, "Error setting current profile: ${e.message}")

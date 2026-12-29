@@ -166,4 +166,11 @@
     <string name="batch_export">Exportação em lote</string>
     <string name="batch_export_description">Exportar todas as %1$s predefinições personalizadas para um único arquivo?</string>
     <string name="export_all">Exportar tudo</string>
+    <string name="dolby_misound_title">MiSound / Karaokê</string>
+    <string name="dolby_misound_summary">Ativar processamento de áudio Xiaomi MiSound e efeito de karaokê</string>
+    <string name="dolby_channel_balance_title">Balanço esquerdo / direito</string>
+    <string name="dolby_channel_balance_summary">Atenue o canal esquerdo ou direito para corrigir desequilíbrio estéreo (por perfil e dispositivo de saída)</string>
+    <string name="dolby_channel_balance_left">E</string>
+    <string name="dolby_channel_balance_center">Centro</string>
+    <string name="dolby_channel_balance_right">D</string>
 </resources>

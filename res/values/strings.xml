@@ -239,4 +239,9 @@
     <string name="import_export_subtitle">Back up, share, or restore custom EQ presets</string>
     <string name="import_export_empty_title">No custom presets yet</string>
     <string name="import_export_empty_desc">Save an EQ curve in the Equalizer or import a preset file to manage it here.</string>
+    <string name="dolby_channel_balance_title">Left / right balance</string>
+    <string name="dolby_channel_balance_summary">Attenuate the left or right channel to correct stereo imbalance (per profile and output device)</string>
+    <string name="dolby_channel_balance_left">L</string>
+    <string name="dolby_channel_balance_center">Center</string>
+    <string name="dolby_channel_balance_right">R</string>
 </resources>

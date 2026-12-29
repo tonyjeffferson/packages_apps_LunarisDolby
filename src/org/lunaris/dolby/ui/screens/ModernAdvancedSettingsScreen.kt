@@ -28,6 +28,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Balance
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Equalizer
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -328,6 +329,36 @@ private fun ModernAdvancedSettingsContent(
                         checked = state.settings.volumeLevelerEnabled,
                         onCheckedChange = { viewModel.setVolumeLeveler(it) },
                         icon = Icons.Rounded.BarChart
+                    )
+                }
+            }
+
+            item(key = "channel_balance") {
+                val leftLabel = stringResource(R.string.dolby_channel_balance_left)
+                val centerLabel = stringResource(R.string.dolby_channel_balance_center)
+                val rightLabel = stringResource(R.string.dolby_channel_balance_right)
+                ModernSettingsCard(
+                    title = stringResource(R.string.dolby_channel_balance_title),
+                    icon = Icons.Rounded.Balance
+                ) {
+                    Text(
+                        text = stringResource(R.string.dolby_channel_balance_summary),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    ModernSettingSlider(
+                        title = stringResource(R.string.dolby_channel_balance_title),
+                        value = state.settings.channelBalance,
+                        onValueChange = { viewModel.setChannelBalance(it.roundToInt()) },
+                        valueRange = -100f..100f,
+                        steps = 19,
+                        valueLabel = { balance ->
+                            when {
+                                balance < 0 -> "$leftLabel ${-balance}"
+                                balance > 0 -> "$rightLabel $balance"
+                                else -> centerLabel
+                            }
+                        }
                     )
                 }
             }

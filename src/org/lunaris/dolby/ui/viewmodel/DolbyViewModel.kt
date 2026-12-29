@@ -80,6 +80,7 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
                     currentProfile = profile,
                     bassEnhancerEnabled = repository.getBassEnhancerEnabled(profile),
                     volumeLevelerEnabled = repository.getVolumeLevelerEnabled(profile),
+                    channelBalance = repository.getChannelBalance(profile),
                     bandMode = bandMode
                 )
                 
@@ -220,6 +221,18 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
                 loadSettings()
             } catch (e: Exception) {
                 DolbyConstants.dlog(TAG, "Error setting volume leveler: ${e.message}")
+            }
+        }
+    }
+
+    fun setChannelBalance(balance: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val profile = repository.getCurrentProfile()
+                repository.setChannelBalance(profile, balance)
+                loadSettings()
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "Error setting channel balance: ${e.message}")
             }
         }
     }
